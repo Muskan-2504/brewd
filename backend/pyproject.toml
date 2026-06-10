@@ -1,0 +1,42 @@
+[project]
+name = "brewd-backend"
+version = "0.1.0"
+description = "BREWD — privacy-first customer intelligence platform for independent cafes (API + ML)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.2",
+    "alembic>=1.13",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    "pyjwt>=2.9",
+    "passlib[bcrypt]>=1.7",
+    "python-multipart>=0.0.9",
+    "apscheduler>=3.10",
+    "lightgbm>=4.5",
+    "scikit-learn>=1.5",
+    "numpy>=2.0",
+    "pandas>=2.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "httpx>=0.27",
+    "ruff>=0.6",
+    "bandit>=1.7",
+    "pip-audit>=2.7",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
