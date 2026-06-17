@@ -12,7 +12,8 @@ dependencies = [
     "pydantic>=2.8",
     "pydantic-settings>=2.4",
     "pyjwt>=2.9",
-    "passlib[bcrypt]>=1.7",
+    "bcrypt>=4.2",
+    "email-validator>=2.2",
     "python-multipart>=0.0.9",
 ]
 
@@ -45,6 +46,10 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI injects dependencies via call-defaults; these are not mutable args.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query", "fastapi.Path"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
