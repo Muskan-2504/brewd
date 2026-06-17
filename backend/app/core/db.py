@@ -5,6 +5,7 @@ The `tenant_session` context manager opens a transaction and sets
 `current_setting('app.tenant_id')`. This guarantees tenant isolation at the
 database layer, independent of any application-level WHERE clause.
 """
+import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
 
@@ -18,12 +19,20 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 
 
 @contextmanager
-def tenant_session(tenant_id: str) -> Iterator[Session]:
-    """Yield a session bound to a single tenant via RLS."""
+def tenant_session(tenant_id: "str | uuid.UUID") -> Iterator[Session]:
+    """Yield a session bound to a single tenant via Postgres RLS.
+
+    Runs ``set_config('app.tenant_id', ..., is_local=true)`` so the value is
+    scoped to this transaction (like ``SET LOCAL``) and the RLS policies can
+    read it via ``current_setting('app.tenant_id')``. Using ``set_config``
+    instead of ``SET LOCAL`` lets us pass the tenant id as a bound parameter.
+    """
     session = SessionLocal()
     try:
-        # SET LOCAL is scoped to the current transaction only.
-        session.execute(text("SET LOCAL app.tenant_id = :tid"), {"tid": tenant_id})
+        session.execute(
+            text("SELECT set_config('app.tenant_id', :tid, true)"),
+            {"tid": str(tenant_id)},
+        )
         yield session
         session.commit()
     except Exception:
