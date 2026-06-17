@@ -6,7 +6,8 @@ services:
       POSTGRES_PASSWORD: brewd
       POSTGRES_DB: brewd
     ports:
-      - "5432:5432"
+      # Host 5433 avoids clashing with a native local Postgres on 5432.
+      - "5433:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
     healthcheck:
@@ -18,7 +19,8 @@ services:
   api:
     build: ./backend
     environment:
-      DATABASE_URL: postgresql+psycopg://brewd:brewd@db:5432/brewd
+      DATABASE_URL: postgresql+psycopg://brewd_app:brewd@db:5432/brewd
+      DATABASE_ADMIN_URL: postgresql+psycopg://brewd:brewd@db:5432/brewd
       JWT_SECRET: dev-secret-change-me
     ports:
       - "8000:8000"
