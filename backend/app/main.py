@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
+from app.routers import auth, tenant
 
 app = FastAPI(
     title="BREWD API",
@@ -32,6 +33,5 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "brewd-api"}
 
 
-# Routers are mounted here as they are built:
-# from app.routers import auth, scan, loyalty, dashboard
-# app.include_router(auth.router, prefix="/auth", tags=["auth"])
+app.include_router(auth.router, prefix="/auth", tags=["auth"])
+app.include_router(tenant.router, prefix="/tenant", tags=["tenant"])
