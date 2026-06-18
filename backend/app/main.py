@@ -9,7 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
-from app.routers import auth, tenant
+from app.routers import auth, loyalty, scan, tenant
 
 app = FastAPI(
     title="BREWD API",
@@ -34,4 +34,6 @@ def health() -> dict[str, str]:
 
 
 app.include_router(auth.router, prefix="/auth", tags=["auth"])
+app.include_router(scan.router, prefix="/scan", tags=["scan"])
+app.include_router(loyalty.router, prefix="/loyalty", tags=["loyalty"])
 app.include_router(tenant.router, prefix="/tenant", tags=["tenant"])
