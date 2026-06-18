@@ -13,6 +13,12 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 60
     environment: str = "development"
 
+    # A repeat scan within this window does not earn another stamp (idempotency
+    # without extra infrastructure).
+    scan_cooldown_seconds: int = 60
+    # Used to build the QR target URL (the customer PWA scan page).
+    app_base_url: str = "http://localhost:5173"
+
     # Comma-separated list of allowed frontend origins.
     cors_origins_raw: str = "http://localhost:5173"
 
