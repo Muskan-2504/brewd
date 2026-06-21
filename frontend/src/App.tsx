@@ -1,19 +1,31 @@
+import { type ReactElement } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+
+import { useAuth } from "./auth";
+import { AuthPage } from "./pages/AuthPage";
+import { DashboardPage } from "./pages/DashboardPage";
+import { ScanPage } from "./pages/ScanPage";
+
+function Protected({ children }: { children: ReactElement }) {
+  const { token } = useAuth();
+  return token ? children : <Navigate to="/login" replace />;
+}
+
 export default function App() {
   return (
-    <main
-      style={{
-        fontFamily: "system-ui, sans-serif",
-        display: "grid",
-        placeItems: "center",
-        minHeight: "100vh",
-        textAlign: "center",
-      }}
-    >
-      <div>
-        <h1>BREWD ☕</h1>
-        <p>Privacy-first customer intelligence for independent cafés.</p>
-        <small>Scaffold — customer & dashboard surfaces coming next.</small>
-      </div>
-    </main>
+    <Routes>
+      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/login" element={<AuthPage />} />
+      <Route
+        path="/dashboard"
+        element={
+          <Protected>
+            <DashboardPage />
+          </Protected>
+        }
+      />
+      <Route path="/scan/:slug" element={<ScanPage />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
   );
 }
