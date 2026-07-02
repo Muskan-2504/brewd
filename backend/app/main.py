@@ -5,16 +5,43 @@ Clean layered architecture:
 Tenant isolation is enforced at the database layer via PostgreSQL Row-Level
 Security; every request runs inside a transaction that sets `app.tenant_id`.
 """
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.routers import auth, dashboard, loyalty, scan, tenant
 
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    """Start the nightly churn-scoring scheduler while the app is running.
+
+    Imports are lazy so the app starts even without the ML extras installed,
+    and the whole job is gated behind a setting for serverless deploys.
+    """
+    scheduler = None
+    if settings.enable_scheduler:
+        from apscheduler.schedulers.background import BackgroundScheduler
+
+        from app.ml.score import score_all_tenants
+
+        scheduler = BackgroundScheduler()
+        scheduler.add_job(score_all_tenants, "cron", hour=3, id="nightly_churn_scoring")
+        scheduler.start()
+    try:
+        yield
+    finally:
+        if scheduler is not None:
+            scheduler.shutdown(wait=False)
+
+
 app = FastAPI(
     title="BREWD API",
     description="Privacy-first customer intelligence platform for independent cafes.",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 # CORS: the React SPA (Vercel / localhost) calls this API.
