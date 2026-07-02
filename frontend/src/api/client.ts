@@ -1,5 +1,6 @@
 import type {
   CardState,
+  ChurnCustomer,
   DashboardSummary,
   HeatmapCell,
   LoyaltyConfig,
@@ -90,4 +91,6 @@ export const api = {
       { method: "POST", body: JSON.stringify({ anon_token: anonToken }) },
       true,
     ),
+  churn: (limit = 50) => request<ChurnCustomer[]>(`/dashboard/churn?limit=${limit}`, {}, true),
+  rescore: () => request<{ scored: number }>("/dashboard/rescore", { method: "POST" }, true),
 };

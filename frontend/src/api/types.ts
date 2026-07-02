@@ -42,3 +42,12 @@ export interface LoyaltyConfig {
   stamps_required: number;
   reward_description: string;
 }
+
+export interface ChurnCustomer {
+  anon_token: string;
+  total_visits: number;
+  last_seen: string;
+  churn_score: number | null;
+  churn_band: string | null;
+}
+
