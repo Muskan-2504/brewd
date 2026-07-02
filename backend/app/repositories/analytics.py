@@ -60,3 +60,21 @@ def heatmap(session: Session) -> list[dict]:
         """)
     ).mappings().all()
     return [dict(r) for r in rows]
+
+
+def churn_list(session: Session, limit: int) -> list[dict]:
+    """Customers ranked by churn risk (highest first; unscored last)."""
+    rows = session.execute(
+        text("""
+            SELECT anon_token,
+                   total_visits,
+                   to_char(last_seen_at, 'YYYY-MM-DD') AS last_seen,
+                   churn_score,
+                   churn_band
+            FROM customers
+            ORDER BY churn_score DESC NULLS LAST, last_seen_at ASC
+            LIMIT :limit
+        """),
+        {"limit": limit},
+    ).mappings().all()
+    return [dict(r) for r in rows]
