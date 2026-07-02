@@ -7,7 +7,7 @@ WORKDIR /app
 
 # Install dependencies first for better layer caching
 COPY pyproject.toml ./
-RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir .
+RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir .[ml]
 
 COPY . .
 
