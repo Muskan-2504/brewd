@@ -1,0 +1,40 @@
+# Optional Render blueprint — ONE of several host options (see docs/deploy.md).
+# Set DATABASE_URL / DATABASE_ADMIN_URL / CORS_ORIGINS_RAW / APP_BASE_URL /
+# VITE_API_URL in the Render dashboard (marked sync:false below).
+services:
+  - type: web
+    name: brewd-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_ADMIN_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS_RAW
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: ENABLE_SCHEDULER
+        value: "true"
+      - key: RATE_LIMIT_ENABLED
+        value: "true"
+      - key: ENVIRONMENT
+        value: production
+
+  - type: web
+    name: brewd-web
+    runtime: static
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: ./frontend/dist
+    envVars:
+      - key: VITE_API_URL
+        sync: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
