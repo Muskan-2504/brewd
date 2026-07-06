@@ -100,6 +100,13 @@ Recorded as [ADRs](docs/adr/): monolith over microservices, Postgres RLS for mul
 in-process ML, and React + Vite over Next.js. Full [architecture](docs/architecture.md) and
 [STRIDE threat model](docs/security/threat-model.md).
 
+## Deployment
+
+Host-portable Docker API + static SPA + Supabase Postgres. Deploy artifacts
+(`Dockerfile`, `render.yaml`, `vercel.json`, production env template) and a
+step-by-step guide (Supabase, Railway/Render/Fly, Vercel) are in
+[docs/deploy.md](docs/deploy.md).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
