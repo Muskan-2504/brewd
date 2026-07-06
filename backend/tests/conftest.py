@@ -12,10 +12,15 @@ from alembic.config import Config
 from sqlalchemy import text
 
 from alembic import command
+from app.core.config import settings
 from app.core.db import engine
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 _TABLES = "tenants, users, customers, loyalty_config, visits, stamp_ledger, audit_log"
+
+# Rate limiting is global/in-memory; disable it so cross-test request volume
+# doesn't trip limits. The dedicated rate-limit test re-enables it.
+settings.rate_limit_enabled = False
 
 
 @pytest.fixture(scope="session", autouse=True)

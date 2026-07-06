@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from app.core.deps import Principal, get_current_principal
+from app.core.ratelimit import rate_limit
 from app.core.tokens import create_access_token
 from app.schemas.auth import (
     LoginRequest,
@@ -30,7 +31,11 @@ def register(body: RegisterRequest, request: Request) -> RegisterResponse:
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(body: LoginRequest, request: Request) -> TokenResponse:
+def login(
+    body: LoginRequest,
+    request: Request,
+    _rl: None = Depends(rate_limit("login", 10)),
+) -> TokenResponse:
     try:
         user_id, tenant_id, role = authenticate(
             body.cafe_slug, body.email, body.password, _client_ip(request)

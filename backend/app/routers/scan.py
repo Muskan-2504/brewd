@@ -1,8 +1,9 @@
 """Public customer scan endpoints. No auth — the tenant is resolved from the
 café slug embedded in the QR code.
 """
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
+from app.core.ratelimit import rate_limit
 from app.schemas.loyalty import CardState, ScanRequest, ScanResponse
 from app.services import loyalty as loyalty_service
 
@@ -10,7 +11,11 @@ router = APIRouter()
 
 
 @router.post("/{cafe_slug}", response_model=ScanResponse)
-def scan(cafe_slug: str, body: ScanRequest) -> ScanResponse:
+def scan(
+    cafe_slug: str,
+    body: ScanRequest,
+    _rl: None = Depends(rate_limit("scan", 30)),
+) -> ScanResponse:
     try:
         state = loyalty_service.record_scan(cafe_slug, body.anon_token)
     except loyalty_service.TenantNotFound:

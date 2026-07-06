@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     app_base_url: str = "http://localhost:5173"
     # Run the nightly churn-scoring job (disable on serverless / one-off processes).
     enable_scheduler: bool = True
+    # Per-IP rate limiting on login and scan (disabled in tests).
+    rate_limit_enabled: bool = True
 
     # Comma-separated list of allowed frontend origins.
     cors_origins_raw: str = "http://localhost:5173"
