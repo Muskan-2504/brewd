@@ -5,6 +5,7 @@ services:
   - type: web
     name: brewd-api
     runtime: docker
+    plan: free
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     healthCheckPath: /health
@@ -19,8 +20,10 @@ services:
         sync: false
       - key: APP_BASE_URL
         sync: false
+      # Free instances sleep, so the nightly job can't run — use the dashboard
+      # "Re-score" button on demand instead. Set true on an always-on plan.
       - key: ENABLE_SCHEDULER
-        value: "true"
+        value: "false"
       - key: RATE_LIMIT_ENABLED
         value: "true"
       - key: ENVIRONMENT
