@@ -39,6 +39,14 @@ def get_current_principal(authorization: str | None = Header(default=None)) -> P
 
 
 def get_db(principal: Principal = Depends(get_current_principal)) -> Iterator[Session]:
-    """Yield a DB session bound to the caller's tenant (RLS context set)."""
+    """Yield a DB session bound to the caller's tenant (RLS context set).
+
+    Also checks the token's user still exists in that tenant, so a removed
+    staff member loses access at once instead of when their token expires.
+    """
+    from app.models import User  # local import: models import nothing from here
+
     with tenant_session(principal.tenant_id) as session:
+        if session.get(User, principal.user_id) is None:
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Account no longer active")
         yield session

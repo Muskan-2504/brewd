@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.core.middleware import SecurityHeadersMiddleware
-from app.routers import auth, dashboard, loyalty, scan, tenant
+from app.routers import auth, dashboard, loyalty, scan, staff, tenant
 
 
 @asynccontextmanager
@@ -67,3 +67,4 @@ app.include_router(scan.router, prefix="/scan", tags=["scan"])
 app.include_router(loyalty.router, prefix="/loyalty", tags=["loyalty"])
 app.include_router(dashboard.router, prefix="/dashboard", tags=["dashboard"])
 app.include_router(tenant.router, prefix="/tenant", tags=["tenant"])
+app.include_router(staff.router, prefix="/tenant/staff", tags=["staff"])

@@ -20,3 +20,16 @@ def create_user(
     session.add(user)
     session.flush()
     return user
+
+
+def get_user(session: Session, user_id: uuid.UUID) -> User | None:
+    return session.get(User, user_id)
+
+
+def list_users(session: Session) -> list[User]:
+    return list(session.execute(select(User).order_by(User.created_at)).scalars())
+
+
+def delete_user(session: Session, user: User) -> None:
+    session.delete(user)
+    session.flush()
