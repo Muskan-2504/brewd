@@ -2,13 +2,15 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { api } from "../api/client";
-import type { ChurnCustomer, DashboardSummary, HeatmapCell, VisitPoint } from "../api/types";
+import type { ChurnCustomer, DashboardSummary, HeatmapCell, Me, VisitPoint } from "../api/types";
 import { useAuth } from "../auth";
 import { CafeQr } from "../components/CafeQr";
+import { ChangePasswordForm } from "../components/ChangePasswordForm";
 import { ChurnList } from "../components/ChurnList";
 import { ConfigForm } from "../components/ConfigForm";
 import { Heatmap } from "../components/Heatmap";
 import { RedeemBox } from "../components/RedeemBox";
+import { StaffManager } from "../components/StaffManager";
 import { SummaryCards } from "../components/SummaryCards";
 import { VisitsChart } from "../components/VisitsChart";
 
@@ -20,6 +22,8 @@ export function DashboardPage() {
   const [heatmap, setHeatmap] = useState<HeatmapCell[]>([]);
   const [churn, setChurn] = useState<ChurnCustomer[]>([]);
   const [scoring, setScoring] = useState(false);
+  const [me, setMe] = useState<Me | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const signOutAndRedirect = useCallback(() => {
     signOut();
@@ -28,26 +32,33 @@ export function DashboardPage() {
 
   const load = useCallback(async () => {
     try {
-      const [s, v, h, c] = await Promise.all([
+      const [m, s, v, h, c] = await Promise.all([
+        api.me(),
         api.summary(),
         api.visits(30),
         api.heatmap(),
         api.churn(),
       ]);
+      setMe(m);
       setSummary(s);
       setVisits(v);
       setHeatmap(h);
       setChurn(c);
+      setError(null);
     } catch {
-      signOutAndRedirect();
+      // A 401 signs the user out globally (see AuthProvider); anything else
+      // is a load failure worth showing rather than a reason to log out.
+      setError("Could not load the dashboard. Check your connection and refresh.");
     }
-  }, [signOutAndRedirect]);
+  }, []);
 
   async function rescore() {
     setScoring(true);
     try {
       await api.rescore();
       setChurn(await api.churn());
+    } catch {
+      setError("Re-scoring failed. Try again in a moment.");
     } finally {
       setScoring(false);
     }
@@ -60,12 +71,16 @@ export function DashboardPage() {
   return (
     <div className="dashboard">
       <header className="topbar">
-        <h1>BREWD dashboard</h1>
+        <span className="row">
+          <h1>BREWD dashboard</h1>
+          {me && <span className="badge">{me.role === "OWNER" ? "Owner" : "Staff"}</span>}
+        </span>
         <button className="ghost" onClick={signOutAndRedirect}>
           Sign out
         </button>
       </header>
 
+      {error && <p className="error">{error}</p>}
       {summary && <SummaryCards summary={summary} />}
 
       <div className="grid2">
@@ -82,7 +97,7 @@ export function DashboardPage() {
       <div className="grid2">
         <section className="panel">
           <h2>Loyalty rule</h2>
-          <ConfigForm />
+          <ConfigForm readOnly={me?.role !== "OWNER"} />
         </section>
         <section className="panel">
           <h2>Redeem a reward</h2>
@@ -104,6 +119,19 @@ export function DashboardPage() {
         <h2>Your café QR code</h2>
         <CafeQr />
       </section>
+
+      <div className="grid2">
+        {me?.role === "OWNER" && (
+          <section className="panel">
+            <h2>Staff</h2>
+            <StaffManager />
+          </section>
+        )}
+        <section className="panel">
+          <h2>Your password</h2>
+          <ChangePasswordForm />
+        </section>
+      </div>
     </div>
   );
 }

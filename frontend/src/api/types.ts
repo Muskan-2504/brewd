@@ -51,3 +51,16 @@ export interface ChurnCustomer {
   churn_band: string | null;
 }
 
+
+export interface Me {
+  user_id: string;
+  tenant_id: string;
+  role: "OWNER" | "STAFF";
+}
+
+export interface StaffMember {
+  id: string;
+  email: string;
+  role: "OWNER" | "STAFF";
+  created_at: string;
+}
