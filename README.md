@@ -5,7 +5,7 @@
 BREWD turns every coffee scan into a data point, and every data point into a decision that
 keeps customers coming back — without collecting any personal information by default.
 
-> **Status:** end-to-end product, fully tested (42 backend tests + typed frontend build),
+> **Status:** end-to-end product, fully tested (48 backend tests + typed frontend build),
 > green in CI. Public deployment is the final step.
 
 ---
@@ -92,7 +92,7 @@ The churn model (`backend/app/ml/model.joblib`) is committed; retrain any time w
 
 ```bash
 docker compose up -d db
-cd backend && pip install -e ".[ml,dev]" && pytest       # 42 tests against real Postgres
+cd backend && pip install -e ".[ml,dev]" && pytest       # 48 tests against real Postgres
 ```
 
 Tests run against a real PostgreSQL instance because Row-Level Security cannot be exercised on
@@ -109,7 +109,8 @@ in-process ML, and React + Vite over Next.js. Full [architecture](docs/architect
 Docker API + static SPA on **Render** (one blueprint, [`render.yaml`](render.yaml)) and
 **Supabase** Postgres. The API image is host-portable, so Railway or Fly work too, and the SPA
 also deploys to Vercel ([`vercel.json`](frontend/vercel.json)). Step-by-step guide:
-[docs/deploy.md](docs/deploy.md).
+[docs/deploy.md](docs/deploy.md). The API container runs migrations on start-up, so a deploy needs
+no commands from your machine.
 
 ## License
 

@@ -5,6 +5,12 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
+# LightGBM's native library links against OpenMP (libgomp), which the slim
+# image does not ship; without it churn scoring fails at import time.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
 # Install dependencies first for better layer caching
 COPY pyproject.toml ./
 RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir .[ml]
@@ -13,4 +19,5 @@ COPY . .
 
 EXPOSE 8000
 # Hosts (Railway/Render/Fly) inject $PORT; fall back to 8000 for local/compose.
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Migrations + app-role password run first (see app/prestart.py), then the API.
+CMD ["sh", "-c", "python -m app.prestart && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

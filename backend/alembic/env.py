@@ -11,7 +11,9 @@ from app.models import Base
 
 config = context.config
 # Migrations run with the privileged admin role, never the app role.
-config.set_main_option("sqlalchemy.url", settings.database_admin_url)
+# ConfigParser treats "%" as interpolation, so escape it: URL-encoded passwords
+# (e.g. "p%40ss") would otherwise crash the migration.
+config.set_main_option("sqlalchemy.url", settings.database_admin_url.replace("%", "%%"))
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
