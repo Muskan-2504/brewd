@@ -38,5 +38,3 @@ Thumbs.db
 .vscode/
 *.swp
 
-# ---- Claude Code local artifacts ----
-.claude/
