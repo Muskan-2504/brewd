@@ -4,8 +4,10 @@ import type {
   DashboardSummary,
   HeatmapCell,
   LoyaltyConfig,
+  Me,
   RegisterResponse,
   ScanResponse,
+  StaffMember,
   TokenResponse,
   VisitPoint,
 } from "./types";
@@ -23,6 +25,22 @@ export function setToken(token: string): void {
 
 export function clearToken(): void {
   localStorage.removeItem(TOKEN_KEY);
+}
+
+/** Fired when an authenticated call comes back 401 (expired token, or the
+ * account was removed). AuthProvider listens and signs the user out. */
+export const UNAUTHORIZED_EVENT = "brewd:unauthorized";
+
+/** Expiry of a JWT in ms since epoch, or null if it can't be read. The token
+ * is only decoded to schedule a sign-out; the API still verifies it. */
+export function tokenExpiry(token: string): number | null {
+  try {
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const { exp } = JSON.parse(atob(payload)) as { exp?: number };
+    return typeof exp === "number" ? exp * 1000 : null;
+  } catch {
+    return null;
+  }
 }
 
 export class ApiError extends Error {
@@ -45,8 +63,13 @@ async function request<T>(path: string, init: RequestInit = {}, auth = false): P
     headers: { ...headers, ...(init.headers as Record<string, string> | undefined) },
   });
   if (!res.ok) {
+    if (auth && res.status === 401) {
+      clearToken();
+      window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    }
     throw new ApiError(res.status, await res.text());
   }
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
 
@@ -93,4 +116,28 @@ export const api = {
     ),
   churn: (limit = 50) => request<ChurnCustomer[]>(`/dashboard/churn?limit=${limit}`, {}, true),
   rescore: () => request<{ scored: number }>("/dashboard/rescore", { method: "POST" }, true),
+  me: () => request<Me>("/auth/me", {}, true),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<void>(
+      "/auth/change-password",
+      {
+        method: "POST",
+        body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+      },
+      true,
+    ),
+  listStaff: () => request<StaffMember[]>("/tenant/staff", {}, true),
+  addStaff: (email: string, password: string) =>
+    request<StaffMember>(
+      "/tenant/staff",
+      { method: "POST", body: JSON.stringify({ email, password }) },
+      true,
+    ),
+  removeStaff: (id: string) => request<void>(`/tenant/staff/${id}`, { method: "DELETE" }, true),
+  resetStaffPassword: (id: string, newPassword: string) =>
+    request<void>(
+      `/tenant/staff/${id}/password`,
+      { method: "POST", body: JSON.stringify({ new_password: newPassword }) },
+      true,
+    ),
 };

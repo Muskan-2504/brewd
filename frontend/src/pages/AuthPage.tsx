@@ -5,7 +5,7 @@ import { api } from "../api/client";
 import { useAuth } from "../auth";
 
 export function AuthPage() {
-  const { signIn } = useAuth();
+  const { signIn, expired } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [slug, setSlug] = useState("");
@@ -43,6 +43,7 @@ export function AuthPage() {
           Create café
         </button>
       </div>
+      {expired && <p className="muted">Your session ended. Please log in again.</p>}
       <form onSubmit={submit} className="form">
         {mode === "register" ? (
           <input
@@ -54,6 +55,7 @@ export function AuthPage() {
         ) : (
           <input
             placeholder="Café slug (e.g. bean-there)"
+            aria-label="Café slug"
             value={slug}
             onChange={(e) => setSlug(e.target.value)}
             required
