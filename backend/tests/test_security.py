@@ -31,3 +31,15 @@ def test_login_is_rate_limited(clean_db, monkeypatch):
     ]
     assert codes[:10].count(429) == 0
     assert 429 in codes
+
+
+def test_docs_page_csp_allows_swagger_assets():
+    r = client.get("/docs")
+    assert r.status_code == 200
+    csp = r.headers["content-security-policy"]
+    assert "https://cdn.jsdelivr.net" in csp
+    assert "frame-ancestors 'none'" in csp
+    # The JSON API keeps the strict policy.
+    assert client.get("/health").headers["content-security-policy"].startswith(
+        "default-src 'none'; frame-ancestors"
+    )
